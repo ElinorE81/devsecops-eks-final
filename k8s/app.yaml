@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devsecops-app
+  labels:
+    app: secure-app
+spec:
+  replicas: 3 
+  selector:
+    matchLabels:
+      app: secure-app
+  template:
+    metadata:
+      labels:
+        app: secure-app
+    spec:
+      containers:
+      - name: devsecops-container
+        image: elinore/devsecops-app:latest 
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000 
+        resources:
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devsecops-service
+spec:
+  type: LoadBalancer # אמזון תייצר לנו כתובת חיצונית אמיתית
+  selector:
+    app: secure-app
+  ports:
+    - protocol: TCP
+      port: 80       # הפורט החיצוני שהאינטרנט ו-n8n יפנו אליו
+      targetPort: 5000 # הפורט הפנימי של האפליקציה
